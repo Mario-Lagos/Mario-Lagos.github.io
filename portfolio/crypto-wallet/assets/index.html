@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    
+    <title>Mario Lagos 80679 | Portfolio Project | Snazzy Crypto Wallet</title>
+    <meta name="description" content="Send, receive & exchange 100+ cryptocurrencies with ease. Secure storage combined with insurance protection.">
+
+    <!-- Preload large background image file below. -->
+
+
+
+    <!-- Link to Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Paste all CSS styles here -->
+    <style type="text/tailwindcss">
+        body h1, bbody h2,
+        section h2, section p {
+            font-family: 'Outfit', sans-serif;
+        }
+/* ===== Hero (image background) ===== */
+
+@layer components {
+
+    /* Layers, bottom to top:
+       1. image   2. tinted overlay   3. headings */
+
+    .hero {
+        @apply relative isolate flex w-full items-center justify-center overflow-hidden px-6 py-16 md:px-12 md:py-20;
+    }
+
+    .hero-content {
+        @apply relative z-30 w-full max-w-5xl;
+    }
+
+    .hero-centre {
+        text-align: center;
+    }
+
+    .hero-centre .hero-content {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-min-height {
+        @apply min-h-[480px] md:min-h-[85vh];
+    }
+
+    .hero h1 {
+        @apply font-sans text-4xl font-normal leading-[1.1] tracking-tight text-shadow-lg/30 md:text-6xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero h2 {
+        @apply mt-8 font-sans text-lg font-normal leading-snug text-shadow-lg/30 md:text-2xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* Image background */
+    .hero-image {
+        @apply absolute inset-0 z-0 bg-cover bg-center bg-no-repeat;
+        background-image: url("/Users/Mario Lagos/Desktop/Web Sites/portfolio/crypto-wallet/assets/img/crypto-wallet-hero-image.jpg");
+    }
+
+    /* Tinted overlay */
+    .hero-overlay {
+        @apply pointer-events-none absolute inset-0 z-20;
+    }
+
+}
+
+
+
+    </style>
+    <!-- End of CSS styles -->
+
+    
+    <!-- Paste Google Fonts below -->
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- Paste hero block with <header> tag below-->
+    
+    <main>
+    <!-- Paste all sections below-->
+
+
+
+    </main>
+
+
+</body>
+</html>
