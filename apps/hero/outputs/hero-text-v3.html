@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Hero Section</title>
+
+    <meta name="description" content="Short, unique description of web page. Often used as the snippet shown in search results. About 120 characters is ideal.">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    
+<style type="text/tailwindcss">
+
+    .hero {
+        @apply flex items-center justify-center px-6 py-16 md:px-12 md:py-20;
+    }
+
+    .hero-light {
+        @apply bg-slate-50;
+    }
+
+    .hero-dark {
+        @apply bg-slate-900;
+    }
+
+    .hero-content {
+        @apply w-full max-w-5xl;
+    }
+
+    .hero-centre .hero-content {
+        @apply mx-auto text-center;
+    }
+
+    .hero h1 {
+        @apply text-4xl font-bold font-sans leading-tight tracking-tight text-slate-900 md:text-6xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero h2 {
+        @apply mt-6 max-w-3xl text-lg font-sans leading-relaxed text-slate-700 md:text-2xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero-h1-serif {
+        @apply font-serif;
+    }
+
+    .hero-h2-serif {
+        @apply font-serif;
+    }
+
+    .hero-dark h1 {
+        @apply text-slate-50;
+    }
+
+    .hero-dark h2 {
+        @apply text-slate-300;
+    }
+
+    .hero-min-height {
+        @apply min-h-[480px] md:min-h-[85vh];
+    }
+
+    .hero-centre h1,
+    .hero-centre h2 {
+        @apply mx-auto;
+    }
+
+    .hero h2[hidden] {
+        display: none !important;
+    }
+
+    /* Shared colour palette overrides */
+
+    .hero[data-bg-colour] {
+        --hero-bg: var(--color-pink-800);
+        --hero-h1: var(--color-green-300);
+        --hero-h2: var(--color-red-200);
+        background-color: var(--hero-bg) !important;
+    }
+
+    .hero[data-bg-colour] h1 {
+        color: var(--hero-h1) !important;
+    }
+
+    .hero[data-bg-colour] h2 {
+        color: var(--hero-h2) !important;
+    }
+
+</style>
+
+    
+<style>
+
+    .hero h1 {
+        letter-spacing: -0.01em;
+    }
+
+    .hero h2 {
+        letter-spacing: -0.025em;
+    }
+
+</style>
+
+</head>
+
+<body>
+
+    <header class="hero hero-light hero-min-height" data-bg-colour="pink-800">
+
+        <div class="hero-content">
+
+            <h1 class="">Lorem ipsum dolor sit amet</h1>
+
+            
+            <h2 class="hero-h2-serif">Consectetur adipiscing elit. Integer vitae libero ac risus egestas placerat.</h2>
+
+        </div>
+
+    </header>
+
+</body>
+
+</html>

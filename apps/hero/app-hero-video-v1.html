@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hero Block Generator - Video Background</title>
+
+    <meta name="description" content="Short, unique description of web page. Often used as the snippet shown in search results. About 120 characters is ideal.">
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Preload the poster image for the app preview -->
+    <link rel="preload" as="image" href="outputs/assets/videos/hero-poster.jpg">
+
+    <!-- Shared hero styles: used by preview and exported HTML -->
+    <style type="text/tailwindcss" id="heroStyles">
+
+        .hero {
+            @apply relative flex items-center justify-center px-6 py-16 md:px-12 md:py-20 overflow-hidden;
+        }
+
+        /* Poster fallback layer */
+        .hero-poster {
+            @apply absolute inset-0 z-0;
+            background-image: url('outputs/assets/videos/hero-poster.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Video layer */
+        .hero-video {
+            @apply absolute inset-0 z-10 w-full h-full object-cover object-center pointer-events-none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .hero-video.is-playing {
+            opacity: 1;
+        }
+
+        /* Overlay layer */
+        .hero-overlay {
+            @apply absolute inset-0 z-20 pointer-events-none;
+        }
+
+        /* Content layer */
+        .hero-content {
+            @apply relative z-30 w-full max-w-5xl;
+        }
+
+        .hero-centre .hero-content {
+            @apply mx-auto text-center;
+        }
+
+        .hero h1 {
+            @apply text-4xl font-bold font-sans leading-tight tracking-tight md:text-6xl text-shadow-lg/30;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            color: var(--color-white);
+        }
+
+        .hero h2 {
+            @apply mt-6 max-w-3xl text-lg font-sans leading-relaxed md:text-2xl text-shadow-lg/30;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            color: var(--color-white);
+        }
+
+        /* Serif font options */
+        .hero-h1-serif {
+            @apply font-serif;
+        }
+
+        .hero-h2-serif {
+            @apply font-serif;
+        }
+
+        .hero-min-height {
+            @apply min-h-[480px] md:min-h-[85vh];
+        }
+
+        .hero-centre h1,
+        .hero-centre h2 {
+            @apply mx-auto;
+        }
+
+        /* Hidden H2 must not occupy space */
+        .hero h2[hidden] {
+            display: none !important;
+        }
+
+        /* Shared colour palette overrides for overlay and headings */
+        .hero[data-overlay-colour] {
+            --hero-overlay: var(--color-${settings.overlayColour});
+            --hero-start: var(--color-${settings.startColour});
+            --hero-end: var(--color-${settings.endColour});
+            --hero-h1: var(--color-${settings.h1Colour});
+            --hero-h2: var(--color-${settings.h2Colour});
+        }
+
+        /* Solid overlay background */
+        .hero[data-overlay-colour]:not(.hero-gradient-overlay) .hero-overlay {
+            background-color: var(--hero-overlay);
+            background-image: none;
+        }
+
+        /* Gradient overlay background */
+        .hero[data-overlay-colour].hero-gradient-overlay .hero-overlay {
+            background-color: transparent;
+            background-image: linear-gradient(
+                ${settings.gradientDirection},
+                var(--hero-start),
+                var(--hero-end)
+            );
+        }
+
+        /* Heading text colours */
+        .hero[data-overlay-colour] h1 {
+            color: var(--hero-h1) !important;
+        }
+
+        .hero[data-overlay-colour] h2 {
+            color: var(--hero-h2) !important;
+        }
+
+    </style>
+
+    <!-- Dedicated letter spacing styles -->
+    <style id="letterSpacingStyles">
+        .hero h1 {
+            letter-spacing: -0.05em;
+        }
+        .hero h2 {
+            letter-spacing: -0.025em;
+        }
+    </style>
+
+    <!-- Editor interface styles: excluded from exported HTML -->
+    <style type="text/tailwindcss">
+
+        .app-container {
+            @apply min-h-screen bg-white px-4 py-6 text-slate-800 md:px-8 md:py-10;
+            padding-bottom: 100px;
+        }
+
+        .app-title {
+            @apply mb-2 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl;
+        }
+
+        .app-description {
+            @apply mb-6 text-sm text-slate-600;
+        }
+
+        .control-panel {
+            @apply mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm;
+        }
+
+        .control-title {
+            @apply mr-2 w-full text-sm font-semibold text-slate-800 md:w-auto;
+        }
+
+        .control-label {
+            @apply flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-100;
+        }
+
+        .control-checkbox {
+            @apply size-4 cursor-pointer accent-blue-600;
+        }
+
+        .control-checkbox:focus-visible {
+            @apply outline-2 outline-offset-4 outline-blue-600;
+        }
+
+        .effect-panel {
+            @apply mb-5 grid grid-cols-1 gap-4 md:grid-cols-2;
+        }
+
+        .effect-group {
+            @apply rounded-xl border border-slate-200 bg-white p-4 shadow-sm;
+        }
+
+        .effect-title {
+            @apply mb-3 text-sm font-bold text-slate-800;
+        }
+
+        .effect-control {
+            @apply mb-4 flex items-center gap-2 text-sm text-slate-700;
+        }
+
+        .effect-control:last-child {
+            @apply mb-0;
+        }
+
+        .range-control {
+            @apply w-full cursor-pointer accent-blue-600;
+        }
+
+        .range-control:focus-visible {
+            @apply outline-2 outline-offset-4 outline-blue-600;
+        }
+
+        .range-value {
+            @apply min-w-16 text-right text-sm font-medium text-slate-700;
+        }
+
+        .effect-group:has(:disabled) .effect-control:has(:disabled) {
+            @apply cursor-not-allowed opacity-40;
+        }
+
+        .instruction {
+            @apply mt-4 text-center text-sm text-slate-500;
+        }
+
+        .editable-heading {
+            @apply cursor-text rounded-md outline-none;
+        }
+
+        .editable-heading:focus {
+            outline: 3px solid #3b82f6;
+            outline-offset: 6px;
+        }
+
+        .copy-button {
+            @apply fixed bottom-5 right-5 z-50 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600;
+        }
+
+        .copy-status {
+            @apply mt-3 text-sm text-slate-700;
+        }
+
+        .fallback-container {
+            @apply mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4;
+        }
+
+        .fallback-label {
+            @apply mb-2 block text-sm font-semibold text-slate-800;
+        }
+
+        .fallback-textarea {
+            @apply w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-800 focus:outline-2 focus:outline-blue-600;
+        }
+
+        /* Colour palette interface */
+        .palette-panel {
+            @apply mb-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm;
+        }
+
+        .palette-header {
+            @apply mb-3 flex flex-wrap items-center gap-2;
+        }
+
+        .palette-title {
+            @apply mr-auto text-sm font-bold text-slate-800;
+        }
+
+        .palette-target {
+            @apply cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600;
+        }
+
+        .palette-target[aria-pressed="true"] {
+            @apply border-blue-600 bg-blue-600 text-white;
+        }
+
+        .palette-target:disabled {
+            @apply cursor-not-allowed opacity-40;
+        }
+
+        .palette-active {
+            @apply mb-3 text-sm text-slate-600;
+        }
+
+        .palette-active strong {
+            @apply font-semibold text-slate-900;
+        }
+
+        .palette-scroll {
+            overflow-x: auto;
+            max-width: 100%;
+            padding-bottom: 6px;
+        }
+
+        .palette-table {
+            border-collapse: separate;
+            border-spacing: 2px;
+            width: max-content;
+        }
+
+        .palette-table th {
+            @apply px-1 py-1 text-[10px] font-semibold text-slate-500;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .palette-table th[scope="row"] {
+            @apply pr-2 text-right text-[11px] font-semibold text-slate-700;
+            white-space: nowrap;
+            position: sticky;
+            left: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .palette-table td {
+            padding: 0;
+        }
+
+        .palette-swatch {
+            @apply block size-7 rounded border border-slate-300 p-0;
+            cursor: pointer;
+        }
+
+        .palette-swatch:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .palette-swatch[aria-pressed="true"] {
+            outline: 3px solid #2563eb;
+            outline-offset: 1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .palette-black-white {
+            @apply mt-2 flex items-center gap-3;
+        }
+
+        .palette-black-white .palette-swatch {
+            @apply size-7;
+        }
+
+        .palette-bw-label {
+            @apply text-xs font-medium text-slate-600;
+        }
+
+        .palette-focus-note {
+            @apply mt-2 text-[11px] text-slate-500;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Gradient controls */
+        .gradient-controls {
+            @apply mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3;
+        }
+
+        .gradient-controls[hidden] {
+            display: none !important;
+        }
+
+        .gradient-label {
+            @apply text-sm font-medium text-slate-700;
+        }
+
+        .gradient-select {
+            @apply cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 focus:outline-2 focus:outline-blue-600;
+        }
+
+        /* Opacity controls */
+        .opacity-group {
+            @apply mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3;
+        }
+
+        .opacity-label {
+            @apply text-sm font-medium text-slate-700;
+        }
+
+        .opacity-value {
+            @apply min-w-16 text-right text-sm font-medium text-slate-700;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Tailwind dynamic colour safelist (forces generation of colour variables) -->
+    <div class="hidden" aria-hidden="true">
+        <span class="bg-slate-50 bg-slate-100 bg-slate-200 bg-slate-300 bg-slate-400 bg-slate-500 bg-slate-600 bg-slate-700 bg-slate-800 bg-slate-900 bg-slate-950"></span>
+        <span class="bg-gray-50 bg-gray-100 bg-gray-200 bg-gray-300 bg-gray-400 bg-gray-500 bg-gray-600 bg-gray-700 bg-gray-800 bg-gray-900 bg-gray-950"></span>
+        <span class="bg-zinc-50 bg-zinc-100 bg-zinc-200 bg-zinc-300 bg-zinc-400 bg-zinc-500 bg-zinc-600 bg-zinc-700 bg-zinc-800 bg-zinc-900 bg-zinc-950"></span>
+        <span class="bg-neutral-50 bg-neutral-100 bg-neutral-200 bg-neutral-300 bg-neutral-400 bg-neutral-500 bg-neutral-600 bg-neutral-700 bg-neutral-800 bg-neutral-900 bg-neutral-950"></span>
+        <span class="bg-stone-50 bg-stone-100 bg-stone-200 bg-stone-300 bg-stone-400 bg-stone-500 bg-stone-600 bg-stone-700 bg-stone-800 bg-stone-900 bg-stone-950"></span>
+        <span class="bg-red-50 bg-red-100 bg-red-200 bg-red-300 bg-red-400 bg-red-500 bg-red-600 bg-red-700 bg-red-800 bg-red-900 bg-red-950"></span>
+        <span class="bg-orange-50 bg-orange-100 bg-orange-200 bg-orange-300 bg-orange-400 bg-orange-500 bg-orange-600 bg-orange-700 bg-orange-800 bg-orange-900 bg-orange-950"></span>
+        <span class="bg-amber-50 bg-amber-100 bg-amber-200 bg-amber-300 bg-amber-400 bg-amber-500 bg-amber-600 bg-amber-700 bg-amber-800 bg-amber-900 bg-amber-950"></span>
+        <span class="bg-yellow-50 bg-yellow-100 bg-yellow-200 bg-yellow-300 bg-yellow-400 bg-yellow-500 bg-yellow-600 bg-yellow-700 bg-yellow-800 bg-yellow-900 bg-yellow-950"></span>
+        <span class="bg-lime-50 bg-lime-100 bg-lime-200 bg-lime-300 bg-lime-400 bg-lime-500 bg-lime-600 bg-lime-700 bg-lime-800 bg-lime-900 bg-lime-950"></span>
+        <span class="bg-green-50 bg-green-100 bg-green-200 bg-green-300 bg-green-400 bg-green-500 bg-green-600 bg-green-700 bg-green-800 bg-green-900 bg-green-950"></span>
+        <span class="bg-emerald-50 bg-emerald-100 bg-emerald-200 bg-emerald-300 bg-emerald-400 bg-emerald-500 bg-emerald-600 bg-emerald-700 bg-emerald-800 bg-emerald-900 bg-emerald-950"></span>
+        <span class="bg-teal-50 bg-teal-100 bg-teal-200 bg-teal-300 bg-teal-400 bg-teal-500 bg-teal-600 bg-teal-700 bg-teal-800 bg-teal-900 bg-teal-950"></span>
+        <span class="bg-cyan-50 bg-cyan-100 bg-cyan-200 bg-cyan-300 bg-cyan-400 bg-cyan-500 bg-cyan-600 bg-cyan-700 bg-cyan-800 bg-cyan-900 bg-cyan-950"></span>
+        <span class="bg-sky-50 bg-sky-100 bg-sky-200 bg-sky-300 bg-sky-400 bg-sky-500 bg-sky-600 bg-sky-700 bg-sky-800 bg-sky-900 bg-sky-950"></span>
+        <span class="bg-blue-50 bg-blue-100 bg-blue-200 bg-blue-300 bg-blue-400 bg-blue-500 bg-blue-600 bg-blue-700 bg-blue-800 bg-blue-900 bg-blue-950"></span>
+        <span class="bg-indigo-50 bg-indigo-100 bg-indigo-200 bg-indigo-300 bg-indigo-400 bg-indigo-500 bg-indigo-600 bg-indigo-700 bg-indigo-800 bg-indigo-900 bg-indigo-950"></span>
+        <span class="bg-violet-50 bg-violet-100 bg-violet-200 bg-violet-300 bg-violet-400 bg-violet-500 bg-violet-600 bg-violet-700 bg-violet-800 bg-violet-900 bg-violet-950"></span>
+        <span class="bg-purple-50 bg-purple-100 bg-purple-200 bg-purple-300 bg-purple-400 bg-purple-500 bg-purple-600 bg-purple-700 bg-purple-800 bg-purple-900 bg-purple-950"></span>
+        <span class="bg-fuchsia-50 bg-fuchsia-100 bg-fuchsia-200 bg-fuchsia-300 bg-fuchsia-400 bg-fuchsia-500 bg-fuchsia-600 bg-fuchsia-700 bg-fuchsia-800 bg-fuchsia-900 bg-fuchsia-950"></span>
+        <span class="bg-pink-50 bg-pink-100 bg-pink-200 bg-pink-300 bg-pink-400 bg-pink-500 bg-pink-600 bg-pink-700 bg-pink-800 bg-pink-900 bg-pink-950"></span>
+        <span class="bg-rose-50 bg-rose-100 bg-rose-200 bg-rose-300 bg-rose-400 bg-rose-500 bg-rose-600 bg-rose-700 bg-rose-800 bg-rose-900 bg-rose-950"></span>
+    </div>
+
+    <main class="app-container">
+
+        <section aria-labelledby="app-heading">
+
+            <h1 id="app-heading" class="app-title">
+                Hero Block Generator
+            </h1>
+
+            <p class="app-description">
+                Create and customise a simple hero section using HTML and Tailwind CSS.
+            </p>
+
+            <!-- Main settings -->
+            <section class="control-panel" aria-label="Hero settings">
+
+                <h2 class="control-title">Hero settings:</h2>
+
+                <label class="control-label">
+                    <input
+                        type="checkbox"
+                        id="centreText"
+                        class="control-checkbox"
+                    >
+                    Centre text
+                </label>
+
+                <label class="control-label">
+                    <input
+                        type="checkbox"
+                        id="minimumHeight"
+                        class="control-checkbox"
+                        checked
+                    >
+                    Minimum height
+                </label>
+
+                <label class="control-label">
+                    <input
+                        type="checkbox"
+                        id="showSubheading"
+                        class="control-checkbox"
+                        checked
+                    >
+                    Show subheading
+                </label>
+
+                <label class="control-label">
+                    <input
+                        type="checkbox"
+                        id="gradientOverlay"
+                        class="control-checkbox"
+                    >
+                    Gradient overlay
+                </label>
+
+            </section>
+
+            <!-- Separate H1 and H2 text effects -->
+            <section class="effect-panel" aria-label="Heading text effects">
+
+                <!-- H1 effects -->
+                <section class="effect-group" aria-labelledby="h1EffectsTitle">
+                    <h2 id="h1EffectsTitle" class="effect-title">
+                        H1 Effects
+                    </h2>
+
+                    <label class="effect-control">
+                        <input
+                            type="checkbox"
+                            id="h1Serif"
+                            class="control-checkbox"
+                        >
+                        Serif font
+                    </label>
+
+                    <div class="effect-control">
+                        <label for="h1LetterSpacing">
+                            Letter spacing
+                        </label>
+                        <input
+                            type="range"
+                            id="h1LetterSpacing"
+                            class="range-control"
+                            min="-0.05"
+                            max="0.10"
+                            step="0.005"
+                            value="-0.05"
+                        >
+                        <output
+                            id="h1SpacingValue"
+                            class="range-value"
+                            for="h1LetterSpacing"
+                        >-0.050em</output>
+                    </div>
+                </section>
+
+                <!-- H2 effects -->
+                <section class="effect-group" aria-labelledby="h2EffectsTitle">
+                    <h2 id="h2EffectsTitle" class="effect-title">
+                        H2 Effects
+                    </h2>
+
+                    <label class="effect-control">
+                        <input
+                            type="checkbox"
+                            id="h2Serif"
+                            class="control-checkbox"
+                        >
+                        Serif font
+                    </label>
+
+                    <div class="effect-control">
+                        <label for="h2LetterSpacing">
+                            Letter spacing
+                        </label>
+                        <input
+                            type="range"
+                            id="h2LetterSpacing"
+                            class="range-control"
+                            min="-0.05"
+                            max="0.10"
+                            step="0.005"
+                            value="-0.025"
+                        >
+                        <output
+                            id="h2SpacingValue"
+                            class="range-value"
+                            for="h2LetterSpacing"
+                        >-0.025em</output>
+                    </div>
+                </section>
+
+            </section>
+
+            <!-- Shared colour palette -->
+            <section class="palette-panel" aria-labelledby="paletteTitle">
+
+                <div class="palette-header">
+                    <h2 id="paletteTitle" class="palette-title">
+                        Colour palette
+                    </h2>
+
+                    <button
+                        type="button"
+                        id="targetOverlay"
+                        class="palette-target"
+                        aria-pressed="true"
+                    >
+                        Overlay colour
+                    </button>
+
+                    <button
+                        type="button"
+                        id="targetStart"
+                        class="palette-target"
+                        aria-pressed="false"
+                        hidden
+                    >
+                        Start colour
+                    </button>
+
+                    <button
+                        type="button"
+                        id="targetEnd"
+                        class="palette-target"
+                        aria-pressed="false"
+                        hidden
+                    >
+                        End colour
+                    </button>
+
+                    <button
+                        type="button"
+                        id="targetH1"
+                        class="palette-target"
+                        aria-pressed="false"
+                    >
+                        H1
+                    </button>
+
+                    <button
+                        type="button"
+                        id="targetH2"
+                        class="palette-target"
+                        aria-pressed="false"
+                    >
+                        H2
+                    </button>
+                </div>
+
+                <!-- Opacity slider -->
+                <div class="opacity-group">
+                    <label for="overlayOpacity" class="opacity-label">Overlay opacity</label>
+                    <input
+                        type="range"
+                        id="overlayOpacity"
+                        class="range-control w-48"
+                        min="0.1"
+                        max="0.9"
+                        step="0.05"
+                        value="0.4"
+                    >
+                    <output id="overlayOpacityValue" class="opacity-value">0.40</output>
+                </div>
+
+                <!-- Gradient direction -->
+                <div id="gradientControls" class="gradient-controls" hidden>
+                    <label for="gradientDirection" class="gradient-label">
+                        Direction
+                    </label>
+                    <select id="gradientDirection" class="gradient-select">
+                        <option value="to right" selected>Left to right</option>
+                        <option value="to left">Right to left</option>
+                        <option value="to bottom">Top to bottom</option>
+                        <option value="to top">Bottom to top</option>
+                    </select>
+                </div>
+
+                <p id="paletteActive" class="palette-active" aria-live="polite">
+                    Overlay colour: <strong>black</strong>
+                </p>
+
+                <div class="palette-scroll">
+                    <table class="palette-table" id="paletteTable">
+                        <thead>
+                            <tr>
+                                <th scope="col">
+                                    <span class="visually-hidden">Colour family</span>
+                                </th>
+                                <th scope="col">50</th>
+                                <th scope="col">100</th>
+                                <th scope="col">200</th>
+                                <th scope="col">300</th>
+                                <th scope="col">400</th>
+                                <th scope="col">500</th>
+                                <th scope="col">600</th>
+                                <th scope="col">700</th>
+                                <th scope="col">800</th>
+                                <th scope="col">900</th>
+                                <th scope="col">950</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paletteBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="palette-black-white">
+                    <span class="palette-bw-label">Black &amp; white:</span>
+                    <button
+                        type="button"
+                        class="palette-swatch"
+                        data-colour="black"
+                        aria-label="Black"
+                        aria-pressed="false"
+                        style="background-color:#000000;"
+                    ></button>
+                    <button
+                        type="button"
+                        class="palette-swatch"
+                        data-colour="white"
+                        aria-label="White"
+                        aria-pressed="false"
+                        style="background-color:#ffffff;"
+                    ></button>
+                </div>
+
+                <p class="palette-focus-note">
+                    Use Tab to move through swatches, then press Enter or Space to select.
+                </p>
+
+            </section>
+
+            <!-- Hero preview -->
+            <header
+                id="hero"
+                class="hero hero-min-height"
+            >
+                <div class="hero-poster" aria-hidden="true"></div>
+                <video
+                    id="heroVideo"
+                    class="hero-video"
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    poster="outputs/assets/videos/hero-poster.jpg"
+                    aria-hidden="true"
+                    tabindex="-1"
+                >
+                    <source src="outputs/assets/videos/hero-video.mp4" type="video/mp4">
+                </video>
+                <div class="hero-overlay" id="heroOverlay" aria-hidden="true"></div>
+
+                <div class="hero-content">
+                    <h2 class="sr-only">Hero preview</h2>
+
+                    <h1
+                        id="heroHeading"
+                        class="editable-heading"
+                        contenteditable="true"
+                        spellcheck="false"
+                        role="textbox"
+                        aria-label="Main hero heading. Click to edit."
+                        aria-multiline="false"
+                    >Lorem ipsum dolor sit amet</h1>
+
+                    <h2
+                        id="heroSubheading"
+                        class="editable-heading"
+                        contenteditable="true"
+                        spellcheck="false"
+                        role="textbox"
+                        aria-label="Hero subheading. Click to edit."
+                        aria-multiline="false"
+                    >Consectetur adipiscing elit. Integer vitae libero ac risus egestas placerat.</h2>
+                </div>
+            </header>
+
+            <p class="instruction">
+                Click a heading to edit the text.
+            </p>
+
+            <!-- Copy feedback -->
+            <p
+                id="copyStatus"
+                class="copy-status"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <!-- Manual copy fallback -->
+            <section
+                id="fallbackContainer"
+                class="fallback-container"
+                hidden
+            >
+                <label
+                    for="generatedHTML"
+                    class="fallback-label"
+                >
+                    Copy your generated HTML manually:
+                </label>
+                <textarea
+                    id="generatedHTML"
+                    class="fallback-textarea"
+                    rows="12"
+                    readonly
+                ></textarea>
+            </section>
+
+        </section>
+
+    </main>
+
+    <!-- Fixed copy button -->
+    <button
+        type="button"
+        id="copyButton"
+        class="copy-button"
+    >
+        Copy HTML
+    </button>
+
+    <script>
+        // 1. Get the HTML elements
+        const hero = document.getElementById("hero");
+        const heroOverlay = document.getElementById("heroOverlay");
+        const heroVideo = document.getElementById("heroVideo");
+        const heroHeading = document.getElementById("heroHeading");
+        const heroSubheading = document.getElementById("heroSubheading");
+
+        const centreText = document.getElementById("centreText");
+        const minimumHeight = document.getElementById("minimumHeight");
+        const showSubheading = document.getElementById("showSubheading");
+        const gradientOverlay = document.getElementById("gradientOverlay");
+
+        const h1Serif = document.getElementById("h1Serif");
+        const h2Serif = document.getElementById("h2Serif");
+        const h1LetterSpacing = document.getElementById("h1LetterSpacing");
+        const h2LetterSpacing = document.getElementById("h2LetterSpacing");
+        const h1SpacingValue = document.getElementById("h1SpacingValue");
+        const h2SpacingValue = document.getElementById("h2SpacingValue");
+
+        const overlayOpacity = document.getElementById("overlayOpacity");
+        const overlayOpacityValue = document.getElementById("overlayOpacityValue");
+        const gradientControls = document.getElementById("gradientControls");
+        const gradientDirection = document.getElementById("gradientDirection");
+
+        const targetOverlay = document.getElementById("targetOverlay");
+        const targetStart = document.getElementById("targetStart");
+        const targetEnd = document.getElementById("targetEnd");
+        const targetH1 = document.getElementById("targetH1");
+        const targetH2 = document.getElementById("targetH2");
+
+        const paletteActive = document.getElementById("paletteActive");
+        const paletteBody = document.getElementById("paletteBody");
+
+        const letterSpacingStyles = document.getElementById("letterSpacingStyles");
+
+        const copyButton = document.getElementById("copyButton");
+        const copyStatus = document.getElementById("copyStatus");
+        const fallbackContainer = document.getElementById("fallbackContainer");
+        const generatedHTML = document.getElementById("generatedHTML");
+
+        // 2. Settings object
+        const settings = {
+            centre: centreText.checked,
+            minimumHeight: minimumHeight.checked,
+            showSubheading: showSubheading.checked,
+            gradient: gradientOverlay.checked,
+            gradientDirection: gradientDirection.value,
+            opacity: Number(overlayOpacity.value),
+            h1Serif: h1Serif.checked,
+            h2Serif: h2Serif.checked,
+            h1LetterSpacing: Number(h1LetterSpacing.value),
+            h2LetterSpacing: Number(h2LetterSpacing.value),
+            // Colour names
+            overlayColour: "black",
+            startColour: "black",
+            endColour: "blue-500",
+            h1Colour: "white",
+            h2Colour: "white"
+        };
+
+        let fallbackVisible = false;
+        let activeTarget = "overlay"; // "overlay", "start", "end", "h1", "h2"
+        let sharedHeroStyleElement = null;
+
+        const exportedVideoPath = "assets/videos/hero-video.mp4";
+        const exportedPosterPath = "assets/videos/hero-poster.jpg";
+
+        // 3. Tailwind colour families and shades
+        const colourFamilies = [
+            "slate", "gray", "zinc", "neutral", "stone",
+            "red", "orange", "amber", "yellow", "lime",
+            "green", "emerald", "teal", "cyan", "sky",
+            "blue", "indigo", "violet", "purple", "fuchsia",
+            "pink", "rose"
+        ];
+        const shades = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
+
+        // 4. Build the palette table body
+        function buildPalette() {
+            const fragment = document.createDocumentFragment();
+            colourFamilies.forEach(function (family) {
+                const row = document.createElement("tr");
+                const rowHeader = document.createElement("th");
+                rowHeader.setAttribute("scope", "row");
+                rowHeader.textContent = family;
+                row.appendChild(rowHeader);
+
+                shades.forEach(function (shade) {
+                    const cell = document.createElement("td");
+                    const swatch = document.createElement("button");
+                    swatch.type = "button";
+                    swatch.className = "palette-swatch";
+                    swatch.dataset.colour = family + "-" + shade;
+                    swatch.dataset.family = family;
+                    swatch.setAttribute("aria-label", family + "-" + shade);
+                    swatch.setAttribute("aria-pressed", "false");
+                    swatch.style.backgroundColor = "var(--color-" + family + "-" + shade + ")";
+                    cell.appendChild(swatch);
+                    row.appendChild(cell);
+                });
+                fragment.appendChild(row);
+            });
+            paletteBody.appendChild(fragment);
+        }
+
+        // 5. Get every swatch
+        function getAllSwatches() {
+            return document.querySelectorAll(".palette-swatch");
+        }
+
+        // 6. Update target UI
+        function updateTargetUI() {
+            targetOverlay.setAttribute("aria-pressed", String(activeTarget === "overlay"));
+            targetStart.setAttribute("aria-pressed", String(activeTarget === "start"));
+            targetEnd.setAttribute("aria-pressed", String(activeTarget === "end"));
+            targetH1.setAttribute("aria-pressed", String(activeTarget === "h1"));
+            targetH2.setAttribute("aria-pressed", String(activeTarget === "h2"));
+
+            let label = "";
+            let colour = "";
+
+            if (activeTarget === "overlay") { label = "Overlay colour"; colour = settings.overlayColour; }
+            else if (activeTarget === "start") { label = "Start colour"; colour = settings.startColour; }
+            else if (activeTarget === "end") { label = "End colour"; colour = settings.endColour; }
+            else if (activeTarget === "h1") { label = "H1"; colour = settings.h1Colour; }
+            else if (activeTarget === "h2") { label = "H2"; colour = settings.h2Colour; }
+
+            paletteActive.innerHTML = label + ": <strong>" + colour + "</strong>";
+        }
+
+        // 7. Update swatch selection
+        function updateSwatchSelection() {
+            let currentColour = "";
+            if (activeTarget === "overlay") currentColour = settings.overlayColour;
+            else if (activeTarget === "start") currentColour = settings.startColour;
+            else if (activeTarget === "end") currentColour = settings.endColour;
+            else if (activeTarget === "h1") currentColour = settings.h1Colour;
+            else if (activeTarget === "h2") currentColour = settings.h2Colour;
+
+            getAllSwatches().forEach(function (swatch) {
+                swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === currentColour));
+            });
+        }
+
+        // 8. Update shared hero colour styles
+        function updateSharedHeroColourStyles() {
+            if (!sharedHeroStyleElement) {
+                sharedHeroStyleElement = document.createElement("style");
+                sharedHeroStyleElement.id = "heroColourStyles";
+                document.head.appendChild(sharedHeroStyleElement);
+            }
+
+            let overlayRule = "";
+            if (settings.gradient) {
+                overlayRule = `
+                    .hero[data-overlay-colour].hero-gradient-overlay .hero-overlay {
+                        background-image: linear-gradient(${settings.gradientDirection}, var(--color-${settings.startColour}), var(--color-${settings.endColour})) !important;
+                    }
+                `;
+            } else {
+                overlayRule = `
+                    .hero[data-overlay-colour]:not(.hero-gradient-overlay) .hero-overlay {
+                        background-color: var(--color-${settings.overlayColour}) !important;
+                    }
+                `;
+            }
+
+            sharedHeroStyleElement.textContent = `
+
+                .hero[data-overlay-colour] {
+                    --hero-h1: var(--color-${settings.h1Colour});
+                    --hero-h2: var(--color-${settings.h2Colour});
+                }
+
+                ${overlayRule}
+
+                .hero[data-overlay-colour] h1 {
+                    color: var(--hero-h1) !important;
+                }
+
+                .hero[data-overlay-colour] h2 {
+                    color: var(--hero-h2) !important;
+                }
+
+            `;
+        }
+
+        // 9. Apply colours to preview
+        function updateHeroColours() {
+            hero.dataset.overlayColour = settings.overlayColour;
+            updateSharedHeroColourStyles();
+        }
+
+        // 10. Update opacity (directly on the overlay element)
+        function updateOpacity() {
+            settings.opacity = Number(overlayOpacity.value);
+            overlayOpacityValue.textContent = settings.opacity.toFixed(2);
+            heroOverlay.style.opacity = settings.opacity;
+            updateFallback();
+        }
+
+        // 11. Update letter spacing
+        function updateLetterSpacing() {
+            settings.h1LetterSpacing = Number(h1LetterSpacing.value);
+            settings.h2LetterSpacing = Number(h2LetterSpacing.value);
+
+            h1SpacingValue.textContent = settings.h1LetterSpacing.toFixed(3) + "em";
+            h2SpacingValue.textContent = settings.h2LetterSpacing.toFixed(3) + "em";
+
+            letterSpacingStyles.textContent = `
+                .hero h1 { letter-spacing: ${settings.h1LetterSpacing}em; }
+                .hero h2 { letter-spacing: ${settings.h2LetterSpacing}em; }
+            `;
+            updateFallback();
+        }
+
+        // 12. Update target availability
+        function updateColourTargetAvailability() {
+            // H2 target
+            const h2Available = settings.showSubheading;
+            targetH2.disabled = !h2Available;
+            if (!h2Available && activeTarget === "h2") {
+                activeTarget = settings.gradient ? "start" : "overlay";
+            }
+
+            // Gradient targets
+            if (settings.gradient) {
+                targetOverlay.hidden = true;
+                targetOverlay.disabled = true;
+                targetStart.hidden = false;
+                targetStart.disabled = false;
+                targetEnd.hidden = false;
+                targetEnd.disabled = false;
+                gradientControls.hidden = false;
+
+                if (activeTarget === "overlay") {
+                    activeTarget = "start";
+                }
+            } else {
+                targetOverlay.hidden = false;
+                targetOverlay.disabled = false;
+                targetStart.hidden = true;
+                targetStart.disabled = true;
+                targetEnd.hidden = true;
+                targetEnd.disabled = true;
+                gradientControls.hidden = true;
+
+                if (activeTarget === "start" || activeTarget === "end") {
+                    activeTarget = "overlay";
+                }
+            }
+
+            updateTargetUI();
+            updateSwatchSelection();
+        }
+
+        // 13. Update hero preview
+        function updateHero() {
+            settings.centre = centreText.checked;
+            settings.minimumHeight = minimumHeight.checked;
+            settings.showSubheading = showSubheading.checked;
+            settings.gradient = gradientOverlay.checked;
+            settings.gradientDirection = gradientDirection.value;
+            settings.h1Serif = h1Serif.checked;
+            settings.h2Serif = h2Serif.checked;
+
+            hero.classList.toggle("hero-centre", settings.centre);
+            hero.classList.toggle("hero-min-height", settings.minimumHeight);
+            hero.classList.toggle("hero-gradient-overlay", settings.gradient);
+
+            heroHeading.classList.toggle("hero-h1-serif", settings.h1Serif);
+            heroSubheading.classList.toggle("hero-h2-serif", settings.h2Serif);
+
+            heroSubheading.hidden = !settings.showSubheading;
+            h2Serif.disabled = !settings.showSubheading;
+            h2LetterSpacing.disabled = !settings.showSubheading;
+
+            updateColourTargetAvailability();
+            updateHeroColours();
+            updateOpacity();
+            updateFallback();
+        }
+
+        // 14. Plain text paste
+        function handlePlainTextPaste(event) {
+            event.preventDefault();
+            const pastedText = event.clipboardData.getData("text/plain");
+            document.execCommand("insertText", false, pastedText);
+        }
+
+        // 15. Heading keydown
+        function handleHeadingKeydown(event) {
+            if (event.key === "Enter") event.preventDefault();
+            if ((event.ctrlKey || event.metaKey) && ["b", "i", "u"].includes(event.key.toLowerCase())) {
+                event.preventDefault();
+            }
+        }
+
+        // 16. Escape HTML
+        function escapeHTML(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // 17. Create shared hero CSS for export
+        function createHeroCSS() {
+            let overlayRule = "";
+            if (settings.gradient) {
+                overlayRule = `
+        background-image: linear-gradient(${settings.gradientDirection}, var(--color-${settings.startColour}), var(--color-${settings.endColour})) !important;
+`;
+            } else {
+                overlayRule = `
+        background-color: var(--color-${settings.overlayColour}) !important;
+`;
+            }
+
+            return `
+<style type="text/tailwindcss">
+
+    .hero {
+        @apply relative flex items-center justify-center px-6 py-16 md:px-12 md:py-20 overflow-hidden;
+    }
+
+    .hero-poster {
+        @apply absolute inset-0 z-0;
+        background-image: url('${exportedPosterPath}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .hero-video {
+        @apply absolute inset-0 z-10 w-full h-full object-cover object-center pointer-events-none;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    .hero-video.is-playing {
+        opacity: 1;
+    }
+
+    .hero-overlay {
+        @apply absolute inset-0 z-20 pointer-events-none;
+        ${overlayRule}
+    }
+
+    .hero-content {
+        @apply relative z-30 w-full max-w-5xl;
+    }
+
+    .hero-centre .hero-content {
+        @apply mx-auto text-center;
+    }
+
+    .hero h1 {
+        @apply text-4xl font-bold font-sans leading-tight tracking-tight md:text-6xl text-shadow-lg/30;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        color: var(--color-${settings.h1Colour});
+    }
+
+    .hero h2 {
+        @apply mt-6 max-w-3xl text-lg font-sans leading-relaxed md:text-2xl text-shadow-lg/30;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        color: var(--color-${settings.h2Colour});
+    }
+
+    .hero-h1-serif { @apply font-serif; }
+    .hero-h2-serif { @apply font-serif; }
+
+    .hero-min-height { @apply min-h-[480px] md:min-h-[85vh]; }
+
+    .hero-centre h1,
+    .hero-centre h2 { @apply mx-auto; }
+
+    .hero h2[hidden] { display: none !important; }
+
+</style>`;
+        }
+
+        // 18. Create letter spacing CSS for export
+        function createLetterSpacingCSS() {
+            return `
+<style>
+    .hero h1 { letter-spacing: ${settings.h1LetterSpacing}em; }
+    .hero h2 { letter-spacing: ${settings.h2LetterSpacing}em; }
+</style>`;
+        }
+
+        // 19. Playback script for export
+        function createPlaybackScript() {
+            return `
+<script>
+    (function() {
+        const video = document.querySelector('.hero-video');
+        if (!video) return;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function initPlayback() {
+            video.muted = true;
+            if (!prefersReducedMotion.matches) {
+                const playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(function() {
+                        video.classList.add('is-playing');
+                    }).catch(function() {
+                        // Autoplay was prevented; poster remains visible
+                    });
+                }
+            }
+        }
+
+        prefersReducedMotion.addEventListener('change', function(e) {
+            if (e.matches) {
+                video.pause();
+                video.classList.remove('is-playing');
+            } else {
+                initPlayback();
+            }
+        });
+
+        initPlayback();
+    })();
+<\/script>`;
+        }
+
+        // 20. Generate exported HTML
+        function createExportHTML() {
+            const headingText = escapeHTML(heroHeading.textContent);
+            const subheadingText = escapeHTML(heroSubheading.textContent);
+
+            let heroClasses = "hero";
+            if (settings.centre) heroClasses += " hero-centre";
+            if (settings.minimumHeight) heroClasses += " hero-min-height";
+
+            let h1Classes = "";
+            let h2Classes = "";
+            if (settings.h1Serif) h1Classes = " hero-h1-serif";
+            if (settings.h2Serif) h2Classes = " hero-h2-serif";
+
+            let subheadingHTML = "";
+            if (settings.showSubheading) {
+                subheadingHTML = `
+            <h2 class="${h2Classes.trim()}">${subheadingText}</h2>`;
+            }
+
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Hero Section</title>
+    <meta name="description" content="Short, unique description of web page. Often used as the snippet shown in search results. About 120 characters is ideal.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"><\/script>
+    <link rel="preload" as="image" href="${exportedPosterPath}">
+    ${createHeroCSS()}
+    ${createLetterSpacingCSS()}
+</head>
+<body>
+    <header class="${heroClasses}">
+        <div class="hero-poster" aria-hidden="true"></div>
+        <video
+            class="hero-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="${exportedPosterPath}"
+            aria-hidden="true"
+            tabindex="-1"
+        >
+            <source src="${exportedVideoPath}" type="video/mp4">
+        </video>
+        <div class="hero-overlay" style="opacity: ${settings.opacity};" aria-hidden="true"></div>
+        <div class="hero-content">
+            <h1 class="${h1Classes.trim()}">${headingText}</h1>
+            ${subheadingHTML}
+        </div>
+    </header>
+    ${createPlaybackScript()}
+</body>
+</html>`;
+        }
+
+        // 21. Update manual copy area
+        function updateFallback() {
+            if (fallbackVisible) {
+                generatedHTML.value = createExportHTML();
+            }
+        }
+
+        // 22. Copy HTML
+        async function copyHTML() {
+            const htmlToCopy = createExportHTML();
+            try {
+                if (!navigator.clipboard || !window.isSecureContext) {
+                    throw new Error("Clipboard API unavailable");
+                }
+                await navigator.clipboard.writeText(htmlToCopy);
+                copyStatus.textContent = "HTML copied—paste it into VS Code.";
+            } catch (error) {
+                fallbackVisible = true;
+                fallbackContainer.hidden = false;
+                generatedHTML.value = createExportHTML();
+                copyStatus.textContent = "Automatic copying is unavailable. Select the HTML below and copy it manually.";
+            }
+        }
+
+        // 23. Handle swatch click
+        function handleSwatchClick(event) {
+            const swatch = event.currentTarget;
+            const colourName = swatch.dataset.colour;
+            if (!colourName) return;
+
+            if (activeTarget === "overlay") settings.overlayColour = colourName;
+            else if (activeTarget === "start") settings.startColour = colourName;
+            else if (activeTarget === "end") settings.endColour = colourName;
+            else if (activeTarget === "h1") settings.h1Colour = colourName;
+            else if (activeTarget === "h2" && !targetH2.disabled) settings.h2Colour = colourName;
+
+            updateHeroColours();
+            updateTargetUI();
+            updateSwatchSelection();
+            updateFallback();
+        }
+
+        // 24. Handle target click
+        function handleTargetClick(target) {
+            if (target === "h2" && targetH2.disabled) return;
+            if (target === "overlay" && settings.gradient) return;
+            if ((target === "start" || target === "end") && !settings.gradient) return;
+
+            activeTarget = target;
+            updateTargetUI();
+            updateSwatchSelection();
+        }
+
+        // 25. Main checkboxes listeners
+        centreText.addEventListener("change", updateHero);
+        minimumHeight.addEventListener("change", updateHero);
+        showSubheading.addEventListener("change", updateHero);
+
+        gradientOverlay.addEventListener("change", function () {
+            settings.gradient = gradientOverlay.checked;
+            if (settings.gradient) {
+                if (!settings._gradientInitialized) {
+                    settings.startColour = settings.overlayColour;
+                    settings.endColour = "blue-500";
+                    settings._gradientInitialized = true;
+                }
+                if (activeTarget === "overlay") {
+                    activeTarget = "start";
+                }
+            } else {
+                if (activeTarget === "start" || activeTarget === "end") {
+                    activeTarget = "overlay";
+                }
+            }
+            updateHero();
+        });
+
+        gradientDirection.addEventListener("change", function () {
+            settings.gradientDirection = gradientDirection.value;
+            updateHero();
+        });
+
+        // 26. Serif listeners
+        h1Serif.addEventListener("change", updateHero);
+        h2Serif.addEventListener("change", updateHero);
+
+        // 27. Letter spacing listeners
+        h1LetterSpacing.addEventListener("input", updateLetterSpacing);
+        h2LetterSpacing.addEventListener("input", updateLetterSpacing);
+
+        // 28. Opacity listener
+        overlayOpacity.addEventListener("input", updateOpacity);
+
+        // 29. Heading editing listeners
+        heroHeading.addEventListener("paste", handlePlainTextPaste);
+        heroSubheading.addEventListener("paste", handlePlainTextPaste);
+        heroHeading.addEventListener("keydown", handleHeadingKeydown);
+        heroSubheading.addEventListener("keydown", handleHeadingKeydown);
+        heroHeading.addEventListener("input", updateFallback);
+        heroSubheading.addEventListener("input", updateFallback);
+
+        // 30. Copy button listener
+        copyButton.addEventListener("click", copyHTML);
+
+        // 31. Palette target listeners
+        targetOverlay.addEventListener("click", function () { handleTargetClick("overlay"); });
+        targetStart.addEventListener("click", function () { handleTargetClick("start"); });
+        targetEnd.addEventListener("click", function () { handleTargetClick("end"); });
+        targetH1.addEventListener("click", function () { handleTargetClick("h1"); });
+        targetH2.addEventListener("click", function () { handleTargetClick("h2"); });
+
+        // Swatch delegation
+        document.querySelector(".palette-panel").addEventListener("click", function (event) {
+            const swatch = event.target.closest(".palette-swatch");
+            if (swatch) {
+                handleSwatchClick({ currentTarget: swatch });
+            }
+        });
+
+        // 32. Video playback initialisation
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function initPlayback() {
+            heroVideo.muted = true;
+            if (!prefersReducedMotion.matches) {
+                const playPromise = heroVideo.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(function() {
+                        heroVideo.classList.add("is-playing");
+                    }).catch(function() {
+                        // Autoplay was prevented; poster remains visible
+                    });
+                }
+            }
+        }
+
+        prefersReducedMotion.addEventListener('change', function(e) {
+            if (e.matches) {
+                heroVideo.pause();
+                heroVideo.classList.remove("is-playing");
+            } else {
+                initPlayback();
+            }
+        });
+
+        // 33. Initialise
+        buildPalette();
+        updateLetterSpacing();
+        updateHero();
+        updateTargetUI();
+        updateSwatchSelection();
+
+        // Apply initial opacity directly
+        heroOverlay.style.opacity = settings.opacity;
+
+        // Start playback
+        initPlayback();
+
+    </script>
+</body>
+</html>

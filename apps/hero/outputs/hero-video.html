@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Hero Section</title>
+    <meta name="description" content="Short, unique description of web page. Often used as the snippet shown in search results. About 120 characters is ideal.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preload" as="image" href="assets/videos/hero-poster.jpg">
+    
+<style type="text/tailwindcss">
+
+    .hero {
+        @apply relative flex items-center justify-center px-6 py-16 md:px-12 md:py-20 overflow-hidden;
+    }
+
+    .hero-poster {
+        @apply absolute inset-0 z-0;
+        background-image: url('assets/videos/hero-poster.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .hero-video {
+        @apply absolute inset-0 z-10 w-full h-full object-cover object-center pointer-events-none;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    .hero-video.is-playing {
+        opacity: 1;
+    }
+
+    .hero-overlay {
+        @apply absolute inset-0 z-20 pointer-events-none;
+        
+        background-image: linear-gradient(to right, var(--color-sky-300), var(--color-orange-700)) !important;
+
+    }
+
+    .hero-content {
+        @apply relative z-30 w-full max-w-5xl;
+    }
+
+    .hero-centre .hero-content {
+        @apply mx-auto text-center;
+    }
+
+    .hero h1 {
+        @apply text-4xl font-bold font-sans leading-tight tracking-tight md:text-6xl text-shadow-lg/30;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        color: var(--color-pink-400);
+    }
+
+    .hero h2 {
+        @apply mt-6 max-w-3xl text-lg font-sans leading-relaxed md:text-2xl text-shadow-lg/30;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        color: var(--color-white);
+    }
+
+    .hero-h1-serif { @apply font-serif; }
+    .hero-h2-serif { @apply font-serif; }
+
+    .hero-min-height { @apply min-h-[480px] md:min-h-[85vh]; }
+
+    .hero-centre h1,
+    .hero-centre h2 { @apply mx-auto; }
+
+    .hero h2[hidden] { display: none !important; }
+
+</style>
+    
+<style>
+    .hero h1 { letter-spacing: 0.06em; }
+    .hero h2 { letter-spacing: -0.025em; }
+</style>
+</head>
+<body>
+    <header class="hero hero-min-height">
+        <div class="hero-poster" aria-hidden="true"></div>
+        <video
+            class="hero-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="assets/videos/hero-poster.jpg"
+            aria-hidden="true"
+            tabindex="-1"
+        >
+            <source src="assets/videos/hero-video.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay" style="opacity: 0.5;" aria-hidden="true"></div>
+        <div class="hero-content">
+            <h1 class="hero-h1-serif">Lorem ipsum dolor sit amet</h1>
+            
+            <h2 class="hero-h2-serif">Consectetur adipiscing elit. Integer vitae libero ac risus egestas placerat.</h2>
+        </div>
+    </header>
+    
+<script>
+    (function() {
+        const video = document.querySelector('.hero-video');
+        if (!video) return;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function initPlayback() {
+            video.muted = true;
+            if (!prefersReducedMotion.matches) {
+                const playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(function() {
+                        video.classList.add('is-playing');
+                    }).catch(function() {
+                        // Autoplay was prevented; poster remains visible
+                    });
+                }
+            }
+        }
+
+        prefersReducedMotion.addEventListener('change', function(e) {
+            if (e.matches) {
+                video.pause();
+                video.classList.remove('is-playing');
+            } else {
+                initPlayback();
+            }
+        });
+
+        initPlayback();
+    })();
+</script>
+</body>
+</html>
