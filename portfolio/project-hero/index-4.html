@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--Mario Lagos 80670-->
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mario Lagos | Portfolio | Sample Hero Block Layout 4</title>
+    <meta name="description" content="Gallery of hero block layouts.">
+
+    <!-- Preload the hero image so it appears as soon as possible -->
+    <link rel="preload" as="image" href="https://lunevedy.com/v2/assets/img/hero-image.jpg">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+
+        /* Paste CSS styles here */
+/* ===== Hero (split) ===== */
+
+@layer components {
+
+    .hero {
+        @apply flex w-full items-center justify-center px-6 py-16 md:px-12 md:py-20;
+    }
+
+    /* Two columns from lg (1024px): text and image side by side,
+       vertically centred. Below lg they stack, text first. */
+    .hero-split-grid {
+        @apply mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16;
+    }
+
+    .hero-content {
+        @apply w-full min-w-0;
+    }
+
+    /* "Image on left": add hero-split-reverse to the header */
+    .hero-split-reverse .hero-split-media {
+        @apply lg:order-first;
+    }
+
+    /* Image: fills its column at its natural 4:3 shape */
+    .hero-split-image {
+        @apply block h-auto w-full;
+    }
+
+    .hero-min-height {
+        @apply min-h-[480px] md:min-h-[85vh];
+    }
+
+    .hero h1 {
+        @apply font-sans text-4xl font-normal leading-[1.1] tracking-tight md:text-5xl xl:text-6xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero h2 {
+        @apply mt-6 font-sans text-lg font-normal leading-snug md:text-xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* Badge: a short label pinned near the top of the hero, while
+       the headings and buttons stay centred. Its shape and colours
+       are classes in the HTML. */
+    .hero-badge {
+        @apply absolute top-0 left-0 inline-block px-3 py-1.5 text-sm font-normal;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* With a badge, the text area fills the hero's height (the badge
+       sits at its top) and keeps room above and below the headings. */
+    .hero-content:has(> .hero-badge) {
+        @apply relative flex flex-col justify-center self-stretch py-16;
+    }
+
+    /* The split hero's text column fills the hero's height, so the
+       badge can sit at the top of the hero. */
+    .hero-split-grid:has(.hero-badge) {
+        @apply self-stretch;
+    }
+
+    /* Buttons: links styled as buttons */
+    .hero-buttons {
+        @apply mt-10 flex flex-wrap gap-4 md:gap-x-6;
+    }
+
+    .hero-button {
+        @apply inline-flex items-center justify-center gap-2 border-2 border-transparent px-7 py-3 text-base font-semibold no-underline transition-colors duration-200 focus-visible:outline-offset-4;
+    }
+
+    .hero-button-secondary {
+        @apply bg-transparent;
+    }
+
+    /* Optional icon after the button text */
+    .hero-button-icon {
+        @apply size-5 shrink-0 transition-transform duration-200;
+    }
+
+}
+
+header h1 {
+    font-family: 'Playfair Display', serif;
+    letter-spacing: -4px;
+    font-weight: 400;
+}
+
+    </style>
+
+	<!-- Google Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+
+
+</head>
+
+
+<body>
+
+        <!-- PASTE the hero block HTML under here -->
+	<!-- Hero (split) -->
+<header class="hero hero-split-reverse hero-min-height bg-red-200">
+    <div class="hero-split-grid">
+
+        <div class="hero-content">
+            <p class="hero-badge rounded-full font-bold bg-violet-400 text-white">10% off all week</p>
+            <h1 class="font-bold text-slate-900 tracking-[-0.050em]">Claire’s Hair</h1>
+            <h2 class="text-slate-700 tracking-[-0.025em]">Our team of stylists offer the latest fashions and techniques.</h2>
+            <div class="hero-buttons">
+                <a href="#" class="hero-button rounded-lg bg-red-400 text-white hover:bg-red-300">
+                    Our salon
+                    <svg class="hero-button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>
+                </a>
+                <a href="#" class="hero-button hero-button-secondary rounded-lg border-red-400 text-red-400 hover:border-red-300 hover:text-red-300">
+                    Book now
+                    <svg class="hero-button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-split-media">
+            <img class="hero-split-image" src="/Users/Mario Lagos/Desktop/Web Sites/portfolio/project-hero/assets/img/hair.png" alt="placeholder image" fetchpriority="high">
+        </div>
+
+    </div>
+</header>
+
+
+    </div>
+</header>
+
+		<!-- =============== Do not remove anything below this line ================= -->
+
+	<main>
+			<section class="w-full px-6 py-16 md:px-12 md:py-24 text-center">
+				<p class="text-xl"><a href="index-1.html" class="text-blue-800 underline underline-offset-6">Hero Block 1</a> | 
+				<a href="index-2.html" class="text-blue-800 underline underline-offset-6">Hero Block 2</a> | 
+				<a href="index-3.html" class="text-blue-800 underline underline-offset-6">Hero Block 3</a> | 
+				Hero Block 4 | 
+				<a href="index-5.html" class="text-blue-800 underline underline-offset-6">Hero Block 5</a></p>
+		</section>
+
+	</main>
+
+</body>
+
+</body>
+</html>
