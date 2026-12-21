@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--Mario Lagos 80670-->
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mario Lagos | Portfolio | Sample Hero Block Layout 5</title>
+    <meta name="description" content="Gallery of hero block layouts.">
+
+    <!-- Preload the hero image so it appears as soon as possible -->
+    <link rel="preload" as="image" href="https://lunevedy.com/v2/assets/img/hero-image.jpg">
+
+   <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+
+        /* Paste CSS styles here */
+    /* ===== Hero (split) ===== */
+
+@layer components {
+
+    .hero {
+        @apply flex w-full items-center justify-center px-6 py-16 md:px-12 md:py-20;
+    }
+
+    /* Two columns from lg (1024px): text and image side by side,
+       vertically centred. Below lg they stack, text first. */
+    .hero-split-grid {
+        @apply mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16;
+    }
+
+    .hero-content {
+        @apply w-full min-w-0;
+    }
+
+    /* Image: fills its column at its natural 4:3 shape */
+    .hero-split-image {
+        @apply block h-auto w-full;
+    }
+
+    /* "Image fills column": add hero-split-fill to the header. The image
+       runs edge to edge and is cropped to fit (object-cover); the text
+       keeps its padding. On phones the image sits on top at 4:3. */
+    .hero-split-fill {
+        @apply items-stretch p-0 md:p-0;
+    }
+
+    .hero-split-fill .hero-split-grid {
+        @apply max-w-none items-stretch gap-0 lg:gap-0;
+    }
+
+    .hero-split-fill .hero-content {
+        @apply max-w-xl self-center justify-self-center px-6 py-16 md:px-12 md:py-20 lg:px-16;
+    }
+
+    .hero-split-fill .hero-split-media {
+        @apply relative aspect-[4/3] max-lg:order-first lg:aspect-auto;
+    }
+
+    .hero-split-fill .hero-split-image {
+        @apply absolute inset-0 h-full w-full object-cover;
+    }
+
+    .hero-min-height {
+        @apply min-h-[480px] md:min-h-[85vh];
+    }
+
+    .hero h1 {
+        @apply font-sans text-4xl font-normal leading-[1.1] tracking-tight md:text-5xl xl:text-6xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero h2 {
+        @apply mt-6 font-sans text-lg font-normal leading-snug md:text-xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* Buttons: links styled as buttons */
+    .hero-buttons {
+        @apply mt-10 flex flex-wrap gap-4 md:gap-x-6;
+    }
+
+    .hero-button {
+        @apply inline-flex items-center justify-center gap-2 border-2 border-transparent px-7 py-3 text-base font-semibold no-underline transition-colors duration-200 focus-visible:outline-offset-4;
+    }
+
+    .hero-button-secondary {
+        @apply bg-transparent;
+    }
+
+    /* Optional icon after the button text */
+    .hero-button-icon {
+        @apply size-5 shrink-0 transition-transform duration-200;
+    }
+
+}
+
+header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    letter-spacing: 4px;
+}
+ 
+header h2 {
+    font-family: 'Zilla Slab', serif;
+    font-weight: 400;
+}
+
+
+    </style>
+
+
+	<!-- Google Fonts -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Zilla+Slab&display=swap" rel="stylesheet">
+
+
+</head>
+
+
+
+<body>
+
+        <!-- PASTE the hero block HTML under here -->
+    <!-- Hero (split) -->
+<header class="hero hero-split-fill hero-min-height bg-slate-950">
+    <div class="hero-split-grid">
+
+        <div class="hero-content">
+            <h1 class="font-bold text-green-300 tracking-[-0.050em]">UI DESIGNER</h1>
+            <h2 class="text-slate-300 tracking-[-0.025em]">Creating human-friendly interfaces for mobile and web apps.</h2>
+            <div class="hero-buttons">
+                <a href="#" class="hero-button rounded-lg bg-green-300 text-slate-900 hover:bg-green-200">
+                    Recent work
+                    <svg class="hero-button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+                </a>
+                <a href="#" class="hero-button hero-button-secondary rounded-lg border-white text-white hover:border-slate-200 hover:text-slate-200">
+                    Hire me
+                    <svg class="hero-button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-split-media">
+            <img class="hero-split-image" src="/Users/Mario Lagos/Desktop/Web Sites/portfolio/project-hero/assets/img/ui-designer.jpg" alt="placeholder image" fetchpriority="high">
+        </div>
+
+    </div>
+</header>
+
+		
+        <!-- =============== Do not remove anything below this line ================= -->
+
+	<main>
+			<section class="w-full px-6 py-16 md:px-12 md:py-24 text-center">
+				<p class="text-xl"><a href="index-1.html" class="text-blue-800 underline underline-offset-6">Hero Block 1</a> | 
+				<a href="index-2.html" class="text-blue-800 underline underline-offset-6">Hero Block 2</a> | 
+				<a href="index-3.html" class="text-blue-800 underline underline-offset-6">Hero Block 3</a> | 
+				<a href="index-4.html" class="text-blue-800 underline underline-offset-6">Hero Block 4</a> | 
+				Hero Block 5</p>
+		</section>
+
+	</main>
+
+</body>
+</html>

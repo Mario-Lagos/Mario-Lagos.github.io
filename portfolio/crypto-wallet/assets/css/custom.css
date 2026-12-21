@@ -1,0 +1,53 @@
+/* Add your custom CSS here */
+/* ===== Hero (image background) ===== */
+
+@layer components {
+
+    /* Layers, bottom to top:
+       1. image   2. tinted overlay   3. headings */
+
+    .hero {
+        @apply relative isolate flex w-full items-center justify-center overflow-hidden px-6 py-16 md:px-12 md:py-20;
+    }
+
+    .hero-content {
+        @apply relative z-30 w-full max-w-5xl;
+    }
+
+    .hero-centre {
+        text-align: center;
+    }
+
+    .hero-centre .hero-content {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-min-height {
+        @apply min-h-[480px] md:min-h-[85vh];
+    }
+
+    .hero h1 {
+        @apply font-sans text-4xl font-normal leading-[1.1] tracking-tight text-shadow-lg/30 md:text-6xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero h2 {
+        @apply mt-8 font-sans text-lg font-normal leading-snug text-shadow-lg/30 md:text-2xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* Image background */
+    .hero-image {
+        @apply absolute inset-0 z-0 bg-cover bg-center bg-no-repeat;
+        background-image: url("https://lunevedy.com/v2/assets/img/hero-image.jpg");
+    }
+
+    /* Tinted overlay */
+    .hero-overlay {
+        @apply pointer-events-none absolute inset-0 z-20;
+    }
+
+}

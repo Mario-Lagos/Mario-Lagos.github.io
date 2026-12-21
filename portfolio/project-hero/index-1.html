@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--Mario Lagos 80670-->
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mario Lagos | Portfolio | Sample Hero Block Layout 1</title>
+    <meta name="description" content="Gallery of hero block layouts.">
+
+    <!-- Preload the hero image so it appears as soon as possible -->
+    <link rel="preload" as="image" href="assets/img/music.jpg">
+
+      <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+
+        /* Paste CSS styles here */
+      /* ===== Hero (image background) ===== */
+
+@layer components {
+
+    /* Layers, bottom to top:
+       1. image   2. tinted overlay   3. headings */
+
+    .hero {
+        @apply relative isolate flex w-full items-center overflow-hidden px-8 py-16 md:px-12 md:py-20;
+    }
+
+    .hero-content {
+        @apply relative z-30 w-full max-w-5xl;
+    }
+
+    .hero-centre {
+        text-align: center;
+    }
+
+    .hero-centre .hero-content {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero h1 {
+        @apply font-sans text-5xl font-normal leading-[1.1] tracking-tight text-shadow-lg/30 md:text-7xl lg:text-8xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .hero h2 {
+        @apply mt-8 font-sans text-2xl font-normal leading-snug text-shadow-lg/30 md:text-3xl lg:text-4xl;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* Larger H2: add hero-h2-large */
+    .hero h2.hero-h2-large {
+        @apply text-3xl md:text-4xl lg:text-5xl;
+    }
+
+    /* Image background */
+    .hero-image {
+        @apply absolute inset-0 z-0 bg-cover bg-center bg-no-repeat;
+        background-image: url("assets/img/duotone.jpg");
+    }
+
+    /* Tinted overlay */
+    .hero-overlay {
+        @apply pointer-events-none absolute inset-0 z-20;
+    }
+
+    /* Buttons: links styled as buttons */
+    .hero-buttons {
+        @apply mt-10 flex flex-wrap gap-4 md:gap-x-6;
+    }
+
+    .hero-centre .hero-buttons {
+        @apply justify-center;
+    }
+
+    .hero-button {
+        @apply inline-flex items-center justify-center gap-2 border-2 border-transparent px-7 py-3 text-base font-semibold no-underline transition-colors duration-200 focus-visible:outline-offset-4;
+    }
+
+    .hero-button-secondary {
+        @apply bg-transparent;
+    }
+
+    /* Text animations: the H2 and buttons start slightly after the H1. */
+
+    .hero-animate-scale h1,
+    .hero-animate-scale h2,
+    .hero-animate-scale .hero-buttons {
+        animation: hero-scale 0.8s ease-out both;
+    }
+
+    .hero[class*="hero-animate-"] h2 {
+        animation-delay: 0.15s;
+    }
+
+    .hero[class*="hero-animate-"] .hero-buttons {
+        animation-delay: 0.3s;
+    }
+
+    /* Respect visitors who prefer reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        .hero h1,
+        .hero h2,
+        .hero .hero-buttons {
+            animation: none !important;
+        }
+    }
+
+}
+
+@keyframes hero-scale {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: none; }
+}
+  header h1, header h2 { 
+    font-family: 'Abril Fatface', serif; 
+    letter-spacing: 1px;
+}
+
+    </style>
+  
+
+	<!-- Google Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap" rel="stylesheet">
+  
+
+</head>
+
+
+<body>
+
+    <!-- PASTE the hero block HTML under here -->
+  <!-- Hero -->
+<header class="hero hero-centre hero-animate-scale">
+    <div class="hero-image" aria-hidden="true"></div>
+    <div class="hero-overlay bg-black opacity-40" aria-hidden="true"></div>
+    <div class="hero-content">
+        <h1 class="font-bold text-white tracking-[-0.050em]">Snazzy Headphones</h1>
+        <h2 class="hero-h2-large italic text-white tracking-[-0.025em]">Enjoy tunes while you develop software</h2>
+        <div class="hero-buttons">
+            <a href="#" class="hero-button rounded-full bg-white text-slate-900 hover:bg-slate-200">Order now</a>
+            <a href="#" class="hero-button hero-button-secondary rounded-full border-white text-white hover:border-slate-200 hover:text-slate-200">Learn more</a>
+        </div>
+    </div>
+</header>
+
+
+
+    <!-- =============== Do not remove anything below this line ================= -->
+    <main>
+   		
+		<section class="w-full px-6 py-12 md:px-12 md:py-12 text-center">
+				<p class="text-xl">Hero Block 1 | 
+				<a href="index-2.html" class="text-blue-800 underline underline-offset-6">Hero Block 2</a> | 
+				<a href="index-3.html" class="text-blue-800 underline underline-offset-6">Hero Block 3</a> | 
+				<a href="index-4.html" class="text-blue-800 underline underline-offset-6">Hero Block 4</a> | 
+				<a href="index-5.html" class="text-blue-800 underline underline-offset-6">Hero Block 5</a></p>
+		</section>
+
+    </main>
+
+
+</body>
+</html>
